@@ -1,0 +1,34 @@
+{
+  "name": "pi-wenyan",
+  "version": "0.1.0",
+  "description": "Makes the model think and write in Classical Chinese (文言). Saves tokens on coding tasks with GLM-5.4; other models may do worse, and Claude may refuse to answer.",
+  "keywords": [
+    "pi-package",
+    "pi-extension",
+    "wenyan",
+    "classical-chinese",
+    "文言",
+    "compaction"
+  ],
+  "license": "MIT",
+  "author": "houchen-li",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/houchen-li/pi-wenyan.git"
+  },
+  "type": "module",
+  "files": [
+    "extensions",
+    "wenyan.md",
+    "README.zh-CN.md",
+    "CHANGELOG.md"
+  ],
+  "pi": {
+    "extensions": [
+      "./extensions"
+    ]
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": "*"
+  }
+}

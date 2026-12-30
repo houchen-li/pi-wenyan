@@ -1,0 +1,48 @@
+# Publishes to npm when a version tag is created on master, directly or with a GitHub release.
+# To release: update the version in package.json and CHANGELOG.md, commit to master, then create the tag v<version>.
+# npm trusts this file by its name, so renaming it means changing the trusted publisher on npmjs.com too.
+name: Publish
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Check the tag
+        run: |
+          git merge-base --is-ancestor HEAD origin/master || { echo "::error::$GITHUB_REF_NAME is not on master"; exit 1; }
+          version="v$(node -p 'require("./package.json").version')"
+          [ "$GITHUB_REF_NAME" = "$version" ] || { echo "::error::tag $GITHUB_REF_NAME does not match package.json ($version)"; exit 1; }
+      - name: Check the types
+        run: |
+          npm install --no-save --ignore-scripts @earendil-works/pi-coding-agent @types/node typescript
+          npx tsc --noEmit --strict --skipLibCheck --module nodenext --target es2024 --types node extensions/wenyan.ts
+
+  # Separate, so that the packages installed above never run with permission to publish
+  publish:
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - run: npm publish
